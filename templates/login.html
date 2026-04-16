@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 待办清单系统</title>
+    <!-- 图标库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- 二维码生成库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --primary-light: #6ba5e8;
+            --bg-color: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+            --border: #ddd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            transition: var(--transition);
+        }
+        
+        .toggle-password:hover {
+            color: var(--primary-color);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+        
+        .link-area {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        
+        .divider span {
+            padding: 0 10px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .qr-login-btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            background-color: white;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .qr-login-btn:hover {
+            background-color: rgba(74, 144, 226, 0.05);
+            border-color: var(--primary-color);
+        }
+        
+        /* 二维码模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        #qrcode-container {
+            margin: 20px auto;
+            width: 250px;
+            height: 250px;
+        }
+        
+        .link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .link:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #fef2f2;
+            border-radius: var(--border-radius);
+            border-left: 4px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1 class="title">
+            <i class="bi bi-check2-square"></i> 待办清单系统
+        </h1>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label">用户名</label>
+                <input type="text" name="username" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">密码</label>
+                <div class="password-container">
+                    <input type="password" name="password" class="form-input" id="password" required>
+                    <i class="bi bi-eye toggle-password" onclick="togglePassword('password')"></i>
+                </div>
+            </div>
+            <button type="submit" class="btn">登录</button>
+        </form>
+        
+        <div class="divider">
+            <span>或</span>
+        </div>
+        
+        <button class="qr-login-btn" onclick="openScanLoginModal()">
+            <i class="bi bi-qr-code"></i>
+            扫码登录
+        </button>
+        
+        <div class="link-area">
+            还没有账号？<a href="/register" class="link">立即注册</a> | <a href="/forgot_password" class="link">忘记密码</a>
+        </div>
+        
+        <!-- 扫码登录模态框 -->
+        <div id="scan-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn" onclick="closeScanLoginModal()">&times;</span>
+                <h2 style="color: var(--primary-color); margin-bottom: 20px;">扫码登录</h2>
+                <p style="margin-bottom: 20px; color: #666;">使用手机扫描二维码，在移动端登录</p>
+                <div id="qrcode-container"></div>
+                <p style="margin-top: 20px; color: #666; font-size: 14px;" id="login-status">请用手机扫描二维码</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        console.log('页面加载完成');
+        
+        // 扫码登录功能
+        function openScanLoginModal() {
+            console.log('打开扫码登录模态框');
+            const modal = document.getElementById('scan-modal');
+            const qrContainer = document.getElementById('qrcode-container');
+            const statusText = document.getElementById('login-status');
+            
+            // 清空容器
+            qrContainer.innerHTML = '';
+            statusText.textContent = '正在生成二维码...';
+            
+            console.log('开始请求二维码');
+            
+            // 请求生成二维码
+            axios.get('/scan/login')
+                .then(response => {
+                    console.log('后端响应:', response);
+                    console.log('后端响应数据:', response.data);
+                    
+                    if (response.data && response.data.success) {
+                        const { token, qr_content } = response.data;
+                        console.log('二维码内容:', qr_content);
+                        statusText.textContent = '请用手机扫描二维码';
+                        
+                        // 检查QRCode库是否加载
+                        console.log('QRCode库:', typeof QRCode);
+                        if (typeof QRCode === 'undefined') {
+                            console.error('QRCode库未加载');
+                            statusText.textContent = '二维码库加载失败';
+                            return;
+                        }
+                        
+                        // 生成二维码
+                        console.log('开始生成二维码');
+                        try {
+                            // 使用 QRCode.js 库生成二维码
+                            new QRCode(qrContainer, {
+                                text: qr_content,
+                                width: 250,
+                                height: 250,
+                                colorDark: "#000000",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.H
+                            });
+                            console.log('二维码生成成功');
+                            statusText.textContent = '请用手机扫描二维码';
+                        } catch (error) {
+                            console.error('生成二维码失败:', error);
+                            statusText.textContent = '生成二维码失败';
+                        }
+                        
+                        // 轮询检查登录状态
+                        let pollCount = 0;
+                        const maxPolls = 60; // 最多轮询60次（约1分钟）
+                        const pollInterval = setInterval(function() {
+                            pollCount++;
+                            if (pollCount >= maxPolls) {
+                                clearInterval(pollInterval);
+                                statusText.textContent = '登录超时，请重试';
+                                return;
+                            }
+                            
+                            // 检查登录状态
+                            axios.get('/scan/check_status')
+                                .then(statusResponse => {
+                                    console.log('登录状态检查:', statusResponse.data);
+                                    if (statusResponse.data.success && statusResponse.data.logged_in) {
+                                        clearInterval(pollInterval);
+                                        statusText.textContent = '登录成功！正在跳转...';
+                                        // 立即跳转，不等待
+                                        setTimeout(() => {
+                                            window.location.href = '/'; // 直接跳转到首页
+                                        }, 500);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('检查登录状态失败:', error);
+                                });
+                        }, 500); // 缩短轮询间隔，从1000ms改为500ms
+                    } else {
+                        console.error('后端返回失败:', response.data);
+                        statusText.textContent = '生成二维码失败';
+                    }
+                })
+                .catch(error => {
+                    console.error('请求二维码失败:', error);
+                    statusText.textContent = '生成二维码失败';
+                });
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeScanLoginModal() {
+            const modal = document.getElementById('scan-modal');
+            modal.style.display = 'none';
+        }
+        
+        // 监听ESC键关闭模态框
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeScanLoginModal();
+            }
+        });
+    </script>
+</body>
+</html>

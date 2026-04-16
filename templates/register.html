@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 待办清单系统</title>
+    <!-- 图标库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --primary-light: #6ba5e8;
+            --bg-color: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+            --border: #ddd;
+            --weak-color: #e74c3c;
+            --medium-color: #f39c12;
+            --strong-color: #27ae60;
+        }
+        
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: rgba(30, 30, 30, 0.8);
+            --text-color: #f5f5f5;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            --border: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .register-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            transition: var(--transition);
+        }
+        
+        .toggle-password:hover {
+            color: var(--primary-color);
+        }
+        
+        .password-strength {
+            margin-top: 8px;
+        }
+        
+        .strength-bar {
+            height: 4px;
+            background-color: #ddd;
+            border-radius: 2px;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .strength-bar.weak {
+            width: 33%;
+            background-color: var(--weak-color);
+        }
+        
+        .strength-bar.medium {
+            width: 66%;
+            background-color: var(--medium-color);
+        }
+        
+        .strength-bar.strong {
+            width: 100%;
+            background-color: var(--strong-color);
+        }
+        
+        .strength-text {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .strength-text.weak {
+            color: var(--weak-color);
+        }
+        
+        .strength-text.medium {
+            color: var(--medium-color);
+        }
+        
+        .strength-text.strong {
+            color: var(--strong-color);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .send-code-btn {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        
+        .send-code-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .code-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .code-input {
+            flex: 1;
+        }
+        
+        .link-area {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .link:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #fef2f2;
+            border-radius: var(--border-radius);
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background-color: var(--strong-color);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 14px;
+            color: #999;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .step.completed .step-label {
+            color: var(--strong-color);
+        }
+        
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background-color: #ddd;
+            z-index: -1;
+        }
+        
+        .step.completed::after {
+            background-color: var(--strong-color);
+        }
+    </style>
+</head>
+<body>
+    <div id="toast" style="display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 18px 28px; border-radius: 12px; color: #333; font-size: 16px; font-weight: 500; box-shadow: 0 6px 20px rgba(168, 237, 234, 0.3); z-index: 9999; backdrop-filter: blur(10px);">
+        <span id="toast-message"></span>
+    </div>
+    <div class="register-card">
+        <h1 class="title">
+            <i class="bi bi-check2-square"></i> 待办清单系统
+        </h1>
+        
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        <!-- 步骤指示器 -->
+        <div class="step-indicator">
+            <div class="step active" id="step-1">
+                <div class="step-number">1</div>
+                <div class="step-label">验证手机</div>
+            </div>
+            <div class="step" id="step-2">
+                <div class="step-number">2</div>
+                <div class="step-label">设置账号</div>
+            </div>
+            <div class="step" id="step-3">
+                <div class="step-number">3</div>
+                <div class="step-label">完成注册</div>
+            </div>
+        </div>
+        
+        <!-- 第一步：验证手机 -->
+        <div id="step-1-content">
+            <div class="form-group">
+                <label class="form-label">手机号</label>
+                <input type="tel" id="phone" class="form-input" placeholder="请输入手机号" maxlength="11">
+            </div>
+            <div class="form-group">
+                <label class="form-label">验证码</label>
+                <div class="code-input-container">
+                    <input type="text" id="code" class="form-input code-input" placeholder="请输入验证码" maxlength="6">
+                    <button type="button" class="send-code-btn" id="send-code-btn" onclick="sendVerificationCode()">发送验证码</button>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="verifyCode()">验证并下一步</button>
+        </div>
+        
+        <!-- 第二步：设置账号 -->
+        <div id="step-2-content" style="display: none;">
+            <div class="form-group">
+                <label class="form-label">用户名</label>
+                <input type="text" id="username" class="form-input" placeholder="请设置用户名">
+            </div>
+            <div class="form-group">
+                <label class="form-label">密码</label>
+                <div class="password-container">
+                    <input type="password" id="password" class="form-input" placeholder="请设置密码" oninput="checkPasswordStrength(this.value)">
+                    <i class="bi bi-eye toggle-password" onclick="togglePassword('password')"></i>
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar" id="strength-bar"></div>
+                    <div class="strength-text" id="strength-text">请输入密码</div>
+                    <div id="password-hints" style="display: none; font-size: 12px; margin-top: 5px;">
+                        <div id="hint-length" style="color: #e74c3c;">至少8位</div>
+                        <div id="hint-uppercase" style="color: #e74c3c;">包含大写字母</div>
+                        <div id="hint-lowercase" style="color: #e74c3c;">包含小写字母</div>
+                        <div id="hint-digit" style="color: #e74c3c;">包含数字</div>
+                        <div id="hint-special" style="color: #e74c3c;">包含特殊符号</div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">确认密码</label>
+                <div class="password-container">
+                    <input type="password" id="confirm-password" class="form-input" placeholder="请再次输入密码">
+                    <i class="bi bi-eye toggle-password" onclick="togglePassword('confirm-password')"></i>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn" style="flex: 1; background-color: #999;" onclick="goBack()">上一步</button>
+                <button type="button" class="btn" style="flex: 1;" onclick="submitRegister()">完成注册</button>
+            </div>
+        </div>
+        
+        <!-- 第三步：完成注册 -->
+        <div id="step-3-content" style="display: none;">
+            <div style="text-align: center; padding: 30px 0;">
+                <i class="bi bi-check-circle" style="font-size: 60px; color: #27ae60; margin-bottom: 20px;"></i>
+                <h2 style="color: #27ae60; margin-bottom: 10px;">注册成功！</h2>
+                <p style="color: #666; margin-bottom: 30px;">您的账号已创建成功，正在跳转到登录页面...</p>
+                <button type="button" class="btn" onclick="goBack()">返回</button>
+            </div>
+        </div>
+        
+        <div class="link-area">
+            已有账号？<a href="/login" class="link">立即登录</a>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let verificationToken = null;
+        
+        // Toast 提示函数
+        function toast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            if (toast && toastMessage) {
+                toastMessage.textContent = message;
+                toast.style.display = 'flex';
+                toast.style.alignItems = 'center';
+                toast.style.justifyContent = 'center';
+                // 确保toast在最上层
+                toast.style.zIndex = '9999';
+                // 延长显示时间，确保用户有足够时间看到提示
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // 切换密码可见性
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+        
+        // 检查密码强度
+        function checkPasswordStrength(password) {
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthText = document.getElementById('strength-text');
+    const hintsContainer = document.getElementById('password-hints');
+
+    // 如果没有输入密码，隐藏所有提示
+    if (!password) {
+        strengthBar.className = 'strength-bar';
+        strengthText.textContent = '请输入密码';
+        strengthText.className = 'strength-text';
+        if (hintsContainer) {
+            hintsContainer.style.display = 'none';
+        }
+        return;
+    }
+
+    // 隐藏详细提示，只显示强度条
+    if (hintsContainer) {
+        hintsContainer.style.display = 'none';
+    }
+
+    // 检查各项条件
+    const conditions = [
+        { condition: password.length >= 8 },
+        { condition: /[A-Z]/.test(password) },
+        { condition: /[a-z]/.test(password) },
+        { condition: /[0-9]/.test(password) },
+        { condition: /[!@#$%^&*()_+-=[]{}|;:,.<>?]/.test(password) }
+    ];
+
+    let score = 0;
+    conditions.forEach(cond => {
+        if (cond.condition) {
+            score++;
+        }
+    });
+
+    // 根据得分判断强度
+    let strength, className;
+    if (score < 3) {
+        strength = '弱';
+        className = 'weak';
+    } else if (score < 5) {
+        strength = '中';
+        className = 'medium';
+    } else {
+        strength = '强';
+        className = 'strong';
+    }
+
+    // 更新强度条和文字
+    strengthBar.className = `strength-bar ${className}`;
+    strengthText.className = `strength-text ${className}`;
+    strengthText.textContent = `密码强度: ${strength}`;
+}
+        
+        // 发送验证码
+        function sendVerificationCode() {
+            const phone = document.getElementById('phone').value;
+            if (!phone || phone.length !== 11) {
+                toast('请输入正确的手机号');
+                return;
+            }
+            
+            const sendBtn = document.getElementById('send-code-btn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = '发送中...';
+            
+            axios.post('/send_verification_code', {
+                phone: phone
+            })
+            .then(response => {
+                if (response.data.success) {
+                    const message = response.data.debug_code
+                        ? `验证码已发送，测试验证码：${response.data.debug_code}`
+                        : (response.data.message || '验证码已发送，请注意查看控制台');
+                    toast(message);
+                    // 倒计时
+                    let countdown = 60;
+                    sendBtn.textContent = `${countdown}秒后重发`;
+                    const timer = setInterval(() => {
+                        countdown--;
+                        sendBtn.textContent = `${countdown}秒后重发`;
+                        if (countdown <= 0) {
+                            clearInterval(timer);
+                            sendBtn.disabled = false;
+                            sendBtn.textContent = '发送验证码';
+                        }
+                    }, 1000);
+                } else {
+                    toast(response.data.error);
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = '发送验证码';
+                }
+            })
+            .catch(error => {
+                console.error('发送验证码失败:', error);
+                toast('发送验证码失败，请重试');
+                sendBtn.disabled = false;
+                sendBtn.textContent = '发送验证码';
+            });
+        }
+        
+        // 验证验证码
+        function verifyCode() {
+            const phone = document.getElementById('phone').value;
+            const code = document.getElementById('code').value;
+            
+            if (!phone || !code) {
+                toast('请填写手机号和验证码');
+                return;
+            }
+            
+            // 验证验证码
+            axios.post('/verify_code', {
+                phone: phone,
+                code: code
+            })
+            .then(response => {
+                if (response.data.success) {
+                    // 验证成功，进入下一步
+                    verificationToken = response.data.token;
+                    document.getElementById('step-1').classList.remove('active');
+                    document.getElementById('step-1').classList.add('completed');
+                    document.getElementById('step-2').classList.add('active');
+                    document.getElementById('step-1-content').style.display = 'none';
+                    document.getElementById('step-2-content').style.display = 'block';
+                    toast('验证成功，进入下一步');
+                } else {
+                    toast(response.data.error);
+                }
+            })
+            .catch(error => {
+                console.error('验证验证码失败:', error);
+                toast('验证验证码失败，请重试');
+            });
+        }
+        
+        // 提交注册
+        function submitRegister() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    const phone = document.getElementById('phone').value;
+    const code = document.getElementById('code').value;
+    
+    if (!username || !password || !confirmPassword) {
+        toast('请填写所有字段');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        toast('两次输入的密码不一致');
+        return;
+    }
+    
+    if (password.length < 6) {
+        toast('密码长度至少6位');
+        return;
+    }
+    
+    console.log('提交注册请求');
+    console.log('手机号:', phone);
+    console.log('验证码:', code);
+    console.log('用户名:', username);
+    console.log('验证token:', verificationToken);
+    console.log('step-3-content元素:', document.getElementById('step-3-content'));
+    
+    // 提交注册
+    axios.post('/register/phone', {
+        phone: phone,
+        code: code,
+        username: username,
+        password: password,
+        confirm_password: confirmPassword
+    })
+    .then(response => {
+        console.log('注册响应:', response.data);
+        if (response.data.success) {
+            console.log('注册成功，准备进入第三步');
+            // 注册成功，进入第三步
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-2').classList.add('completed');
+            document.getElementById('step-3').classList.add('active');
+            document.getElementById('step-2-content').style.display = 'none';
+            document.getElementById('step-3-content').style.display = 'block';
+            toast('注册成功');
+            
+            // 跳转到登录页面
+            setTimeout(() => {
+                console.log('准备跳转到登录页面');
+                window.location.href = '/login';
+            }, 2000);
+        } else {
+            console.log('注册失败:', response.data.error);
+            toast(response.data.error);
+        }
+    })
+    .catch(error => {
+        console.error('注册失败:', error);
+        toast('注册失败，请重试');
+    });
+}
+        
+        // 回退到上一步
+        function goBack() {
+            const currentStep = document.querySelector('.step.active');
+            const stepId = currentStep.id;
+            
+            if (stepId === 'step-2') {
+                // 从第二步回到第一步
+                document.getElementById('step-2').classList.remove('active');
+                document.getElementById('step-1').classList.remove('completed');
+                document.getElementById('step-1').classList.add('active');
+                document.getElementById('step-2-content').style.display = 'none';
+                document.getElementById('step-1-content').style.display = 'block';
+            } else if (stepId === 'step-3') {
+                // 从第三步回到第二步
+                document.getElementById('step-3').classList.remove('active');
+                document.getElementById('step-2').classList.remove('completed');
+                document.getElementById('step-2').classList.add('active');
+                document.getElementById('step-3-content').style.display = 'none';
+                document.getElementById('step-2-content').style.display = 'block';
+            }
+        }
+        
+        // 同步主题设置
+        document.addEventListener('DOMContentLoaded', function() {
+            const html = document.documentElement;
+            if (localStorage.getItem('theme') === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+            }
+        });
+    </script>
+</body>
+</html>

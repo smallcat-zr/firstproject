@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打卡日历 - 极简待办 Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --text-light: #666;
+            --completed-color: #27ae60;
+            --uncompleted-color: #e74c3c;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: #303030;
+            --text-color: #f5f5f5;
+            --text-light: #ccc;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .gradient-text {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--primary-color), #6ba5e8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #6ba5e8;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            color: var(--text-light);
+        }
+        .calendar-day {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 10px;
+            min-height: 80px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+        .calendar-day:hover {
+            transform: translateY(-2px);
+        }
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .day-stats {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .completed-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--completed-color);
+            margin-right: 4px;
+        }
+        .uncompleted-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--uncompleted-color);
+            margin-right: 4px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .close-btn {
+            cursor: pointer;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="gradient-text"><i class="bi bi-calendar-check"></i> 打卡日历</h1>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="color: var(--text-light);">欢迎，{{ real_username if real_username else '访客' }}</span>
+                <a href="/" class="btn">返回待办</a>
+            </div>
+        </div>
+
+        <div class="calendar-header">
+            <button class="btn" onclick="prevMonth()"><i class="bi bi-chevron-left"></i></button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h2 id="current-month"></h2>
+                <button class="btn" onclick="goToToday()" style="font-size: 12px; padding: 4px 12px;">回到今天</button>
+            </div>
+            <button class="btn" onclick="nextMonth()"><i class="bi bi-chevron-right"></i></button>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+<div id="day-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">日期详情</h3>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="stat-row">
+            <span>总任务数</span>
+            <span id="modal-total">0</span>
+        </div>
+        <div class="stat-row">
+            <span>已完成</span>
+            <span id="modal-completed" style="color: var(--completed-color);">0</span>
+        </div>
+        <div class="stat-row">
+            <span>未完成</span>
+            <span id="modal-uncompleted" style="color: var(--uncompleted-color);">0</span>
+        </div>
+
+        <!-- 👇 这里是新增的 任务列表 -->
+        <div style="margin-top: 15px;">
+            <h4 style="margin-bottom: 10px;">任务列表</h4>
+            <div id="modal-todos" style="max-height: 220px; overflow-y: auto;">
+                <!-- 任务会自动在这里显示 -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <script>
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth();
+        const calendarData = {{ calendar_data | tojson }};
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthTitle = document.getElementById('current-month');
+            monthTitle.textContent = `${currentYear}年${currentMonth + 1}月`;
+            grid.innerHTML = '';
+
+            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+            weekDays.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                header.textContent = day;
+                grid.appendChild(header);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                grid.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayData = calendarData[dateStr] || { total: 0, completed: 0, uncompleted: 0 };
+
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                dayEl.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    <div class="day-stats">
+                        ${dayData.completed > 0 ? `<span class="completed-dot"></span>${dayData.completed}` : ''}
+                        ${dayData.uncompleted > 0 ? `<span class="uncompleted-dot"></span>${dayData.uncompleted}` : ''}
+                    </div>
+                `;
+                if (dayData.total > 0) {
+                    dayEl.onclick = () => openModal(dateStr, dayData);
+                }
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentYear = new Date().getFullYear();
+            currentMonth = new Date().getMonth();
+            renderCalendar();
+        }
+
+        function openModal(date, data) {
+            document.getElementById('modal-title').textContent = date;
+            document.getElementById('modal-total').textContent = data.total;
+            document.getElementById('modal-completed').textContent = data.completed;
+            document.getElementById('modal-uncompleted').textContent = data.uncompleted;
+
+            // 渲染任务列表
+            const todosContainer = document.getElementById('modal-todos');
+            todosContainer.innerHTML = '';
+
+            if (data.todos && data.todos.length > 0) {
+                data.todos.forEach(todo => {
+                    const todoEl = document.createElement('div');
+                    todoEl.style.display = 'flex';
+                    todoEl.style.alignItems = 'center';
+                    todoEl.style.gap = '8px';
+                    todoEl.style.padding = '6px 0';
+                    todoEl.style.borderBottom = '1px solid #ddd';
+                    
+                    const icon = todo.completed 
+                        ? '<i class="bi bi-check-circle-fill" style="color:#27ae60;"></i>' 
+                        : '<i class="bi bi-circle" style="color:#e74c3c;"></i>';
+                    
+                    let contentStyle = '';
+                    if (todo.completed) {
+                        contentStyle = 'text-decoration:line-through;color:#888';
+                    }
+
+                    todoEl.innerHTML = `
+            ${icon}
+            <span style="flex:1;${contentStyle}">${todo.content}</span>
+            <span style="font-size:12px;background:#eee;padding:2px 6px;border-radius:4px">${todo.category}</span>
+            <button 
+                style="font-size:12px;padding:4px 8px;border:none;border-radius:4px;background:#4a90e2;color:white;cursor:pointer;"
+                onclick="window.location.href='/?search=${encodeURIComponent(todo.content)}'">
+                查看详情
+            </button>
+        `;
+
+                    todosContainer.appendChild(todoEl);
+                });
+            } else {
+                todosContainer.innerHTML = '<p style="color:#888">当天没有任务</p>';
+            }
+
+            document.getElementById('day-modal').style.display = 'flex';
+        }
+
+                function closeModal() {
+                    document.getElementById('day-modal').style.display = 'none';
+                }
+
+                renderCalendar();
+        
+        // 调整颜色亮度
+        function shadeColor(color, percent) {
+            let R = parseInt(color.substring(1, 3), 16);
+            let G = parseInt(color.substring(3, 5), 16);
+            let B = parseInt(color.substring(5, 7), 16);
+
+            R = parseInt(R * (100 + percent) / 100);
+            G = parseInt(G * (100 + percent) / 100);
+            B = parseInt(B * (100 + percent) / 100);
+
+            R = (R < 255) ? R : 255;
+            G = (G < 255) ? G : 255;
+            B = (B < 255) ? B : 255;
+
+            R = Math.round(R);
+            G = Math.round(G);
+            B = Math.round(B);
+
+            const RR = ((R.toString(16).length === 1) ? "0" + R.toString(16) : R.toString(16));
+            const GG = ((G.toString(16).length === 1) ? "0" + G.toString(16) : G.toString(16));
+            const BB = ((B.toString(16).length === 1) ? "0" + B.toString(16) : B.toString(16));
+
+            return "#" + RR + GG + BB;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 同步主题设置
+            const html = document.documentElement;
+            if (localStorage.getItem('theme') === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+            }
+            
+            // 同步主题颜色
+            const themeColor = localStorage.getItem('theme_color') || '#66b2ff';
+            document.documentElement.style.setProperty('--primary-color', themeColor);
+        });
+    </script>
+</body>
+</html>

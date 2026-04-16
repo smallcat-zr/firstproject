@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于 - 待办清单系统</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --primary-light: #6ba5e8;
+            --bg-color: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-color: #333;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+        
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: rgba(30, 30, 30, 0.8);
+            --text-color: #f5f5f5;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 10px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .gradient-text {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .about-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .about-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+        }
+        
+        .about-content {
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            background-color: var(--primary-light);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .tech-tag {
+            padding: 6px 12px;
+            background-color: #e8f4fd;
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* 暗黑模式适配 */
+        [data-theme="dark"] .tech-tag {
+            background-color: #2d3748;
+            color: var(--primary-light);
+        }
+        [data-theme="dark"] .header {
+            border-bottom-color: #333;
+        }
+        [data-theme="dark"] .feature-item {
+            border-bottom-color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="gradient-text">关于待办清单系统</h1>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="color: var(--text-color);">欢迎，{{ real_username if real_username else '访客' }}</span>
+                <a href="/" class="btn">返回首页</a>
+                <a href="/logout" class="btn">退出登录</a>
+            </div>
+        </header>
+
+        <div class="about-card">
+            <h2 class="about-title">项目介绍</h2>
+            <div class="about-content">
+                <p>待办清单系统是一款面向个人的高效任务管理工具，旨在帮助用户有序管理日常待办事项，提升时间利用效率。系统采用简洁的淡蓝白主题设计，结合毛玻璃视觉效果和流畅的交互动画，提供极佳的使用体验。</p>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h2 class="about-title">核心功能</h2>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <span class="feature-icon">1</span>
+                    <div>
+                        <strong>基础任务管理</strong>：支持待办事项的添加、编辑、删除、完成状态切换
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">2</span>
+                    <div>
+                        <strong>精细化分类</strong>：按分类、优先级、自定义标签多维度管理任务
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">3</span>
+                    <div>
+                        <strong>数据可视化</strong>：分类占比、优先级分布图表，直观展示任务结构
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">4</span>
+                    <div>
+                        <strong>批量操作</strong>：支持批量完成、批量删除，提升管理效率
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">5</span>
+                    <div>
+                        <strong>用户系统</strong>：登录注册功能，数据按用户隔离，保证隐私安全
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-icon">6</span>
+                    <div>
+                        <strong>响应式设计</strong>：完美适配 PC 端和移动端，随时随地管理任务
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="about-card">
+            <h2 class="about-title">技术栈</h2>
+            <div class="tech-stack">
+                <span class="tech-tag">HTML5</span>
+                <span class="tech-tag">CSS3</span>
+                <span class="tech-tag">JavaScript</span>
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">Flask</span>
+                <span class="tech-tag">SQLite</span>
+                <span class="tech-tag">Chart.js</span>
+                <span class="tech-tag">SortableJS</span>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h2 class="about-title">开发理念</h2>
+            <div class="about-content">
+                <p>以用户体验为核心，兼顾功能完整性和操作简洁性。采用前后端分离的设计思想，前端注重视觉体验和交互流畅度，后端保证数据安全和业务逻辑稳定。系统轻量易用，无需复杂配置，开箱即用。</p>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h2 class="about-title">联系我们</h2>
+            <div class="about-content">
+                <p>如果您对本产品有任何建议或意见，欢迎通过以下方式联系我们：</p>
+                <p style="margin-top: 10px;"><strong>邮箱：</strong> <a href="mailto:support@todolist.com" style="color: var(--primary-color); text-decoration: none;">support@todolist.com</a></p>
+                <p style="margin-top: 5px;">我们会认真对待每一条反馈，不断优化产品体验。</p>
+            </div>
+        </div>
+
+    <script>
+        // 调整颜色亮度
+        function shadeColor(color, percent) {
+            let R = parseInt(color.substring(1, 3), 16);
+            let G = parseInt(color.substring(3, 5), 16);
+            let B = parseInt(color.substring(5, 7), 16);
+
+            R = parseInt(R * (100 + percent) / 100);
+            G = parseInt(G * (100 + percent) / 100);
+            B = parseInt(B * (100 + percent) / 100);
+
+            R = (R < 255) ? R : 255;
+            G = (G < 255) ? G : 255;
+            B = (B < 255) ? B : 255;
+
+            R = Math.round(R);
+            G = Math.round(G);
+            B = Math.round(B);
+
+            const RR = ((R.toString(16).length === 1) ? "0" + R.toString(16) : R.toString(16));
+            const GG = ((G.toString(16).length === 1) ? "0" + G.toString(16) : G.toString(16));
+            const BB = ((B.toString(16).length === 1) ? "0" + B.toString(16) : B.toString(16));
+
+            return "#" + RR + GG + BB;
+        }
+
+        // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 同步主题设置
+        const html = document.documentElement;
+        if (localStorage.getItem('theme') === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+        } else {
+            html.setAttribute('data-theme', 'light');
+        }
+        
+        // 同步主题颜色
+        const themeColor = localStorage.getItem('theme_color') || '#66b2ff';
+        document.documentElement.style.setProperty('--primary-color', themeColor);
+        document.documentElement.style.setProperty('--primary-light', shadeColor(themeColor, 20));
+        document.documentElement.style.setProperty('--primary-dark', shadeColor(themeColor, -20));
+    });
+    </script>
+</body>
+</html>
